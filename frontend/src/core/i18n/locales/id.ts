@@ -21,12 +21,7 @@ export const id: Translations = {
   },
   nav: {
     dashboard: 'Dashboard',
-    components: 'Komponen',
-    forms: 'Formulir',
-    tables: 'Tabel',
-    charts: 'Grafik',
-    feedback: 'Feedback',
-    examples: 'Contoh API',
+    centrality: 'Analisis Sentralitas',
     settings: 'Pengaturan',
   },
   dashboard: {

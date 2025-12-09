@@ -10,7 +10,6 @@ import {
   MessageSquare,
   Settings,
   Table,
-  Network,
   Activity,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -33,7 +32,6 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { titleKey: 'nav.dashboard', href: '/', icon: LayoutDashboard },
-  { titleKey: 'nav.network', href: '/network', icon: Network },
   { titleKey: 'nav.centrality', href: '/centrality', icon: Activity },
 ];
 

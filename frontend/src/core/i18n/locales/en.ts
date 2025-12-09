@@ -19,7 +19,6 @@ export const en = {
   },
   nav: {
     dashboard: 'Dashboard',
-    network: 'Network',
     centrality: 'Centrality Analysis',
     settings: 'Settings',
   },

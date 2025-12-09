@@ -119,28 +119,16 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
 
-      {/* Quick Links */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className="cursor-pointer transition-colors hover:bg-accent"
-          onClick={() => window.location.href = '/network'}>
-          <CardHeader>
-            <CardTitle>Network Visualization</CardTitle>
-            <CardDescription>
-              View and explore the complete network graph
-            </CardDescription>
-          </CardHeader>
-        </Card>
-
-        <Card className="cursor-pointer transition-colors hover:bg-accent"
-          onClick={() => window.location.href = '/centrality'}>
-          <CardHeader>
-            <CardTitle>Centrality Analysis</CardTitle>
-            <CardDescription>
-              Analyze betweenness centrality scores for all nodes
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
+      {/* Quick Link */}
+      <Card className="cursor-pointer transition-colors hover:bg-accent"
+        onClick={() => window.location.href = '/centrality'}>
+        <CardHeader>
+          <CardTitle>Centrality Analysis</CardTitle>
+          <CardDescription>
+            Analyze betweenness centrality scores for all nodes
+          </CardDescription>
+        </CardHeader>
+      </Card>
     </div>
   );
 }

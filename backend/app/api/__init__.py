@@ -28,13 +28,6 @@ def api_info():
         'message': 'Social Network Mining API',
         'description': 'Network analysis with Neo4j and betweenness centrality calculation',
         'endpoints': {
-            'graph': {
-                'GET /api/graph': 'Get complete network graph',
-                'GET /api/graph/nodes': 'Get all nodes',
-                'GET /api/graph/edges': 'Get all edges',
-                'GET /api/graph/statistics': 'Get graph statistics',
-                'GET /api/graph/node/<id>': 'Get node details with neighbors'
-            },
             'centrality': {
                 'POST /api/centrality/betweenness': 'Calculate betweenness centrality for all nodes',
                 'GET /api/centrality/betweenness': 'Calculate betweenness centrality for all nodes',
@@ -47,5 +40,4 @@ def api_info():
 
 
 # Import controllers (must be after blueprint definition)
-from app.api.controllers import graph_controller
 from app.api.controllers import centrality_controller
