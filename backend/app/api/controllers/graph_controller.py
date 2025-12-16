@@ -6,7 +6,7 @@ REST API endpoints for graph data (using uploaded CSV)
 
 from flask import jsonify
 from app.api import api_bp
-from app.api.controllers.upload_controller import get_current_graph
+from app.api.controllers import upload_controller
 from app.services.graph_builder import GraphBuilder
 from app.utils.response import success_response, error_response
 
