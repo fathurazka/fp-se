@@ -1,0 +1,9 @@
+Case_ID,Extra_Column,Resource,Another_Column,Timestamp,Yet_Another
+C001,Data1,Alice,X,1-15-24 9:30,Info
+C001,Data2,Bob,Y,1-15-24 10:45,Info
+C001,Data3,Charlie,Z,1-15-24 14:20,Info
+C002,Data4,Bob,A,1-16-24 8:00,Info
+C002,Data5,David,B,1-16-24 11:30,Info
+C003,Data6,Alice,C,1-17-24 9:00,Info
+C003,Data7,Charlie,D,1-17-24 13:15,Info
+C003,Data8,Eve,E,1-17-24 16:00,Info

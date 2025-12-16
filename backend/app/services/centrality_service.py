@@ -1,148 +1,99 @@
 """
 Centrality Service
 ==================
-Business logic untuk centrality calculations
+Calculate betweenness centrality for graph nodes
 """
 
-from typing import List, Dict, Any
 import networkx as nx
-from app.models.graph import CentralityResult, NetworkGraph
-from app.repositories.neo4j_repository import neo4j_repository
+from typing import List, Dict, Any
 
 
 class CentralityService:
-    """Service untuk betweenness centrality calculations"""
-
-    def __init__(self, repository=None):
-        """
-        Initialize CentralityService
-        
-        Args:
-            repository: Neo4j repository instance (default: neo4j_repository)
-        """
-        self.repository = repository or neo4j_repository
-
-    def _build_networkx_graph(self, network_graph: NetworkGraph) -> nx.DiGraph:
-        """
-        Convert NetworkGraph to NetworkX DiGraph
-        
-        Args:
-            network_graph: NetworkGraph object
-            
-        Returns:
-            NetworkX DiGraph
-        """
-        G = nx.DiGraph()
-        
-        # Add nodes
-        for node in network_graph.nodes:
-            G.add_node(node.id, **node.properties)
-        
-        # Add edges
-        for edge in network_graph.edges:
-            G.add_edge(edge.source, edge.target, **edge.properties)
-        
-        return G
-
-    def calculate_betweenness_centrality(self, normalized: bool = True) -> List[CentralityResult]:
+    """Calculate centrality metrics for NetworkX graph"""
+    
+    @staticmethod
+    def calculate_betweenness_centrality(G: nx.DiGraph, normalized: bool = True) -> List[Dict[str, Any]]:
         """
         Calculate betweenness centrality for all nodes
         
         Args:
-            normalized: Whether to normalize centrality scores (default: True)
+            G: NetworkX DiGraph
+            normalized: If True, normalize scores to 0-1 range
             
         Returns:
-            List of CentralityResult objects sorted by score (descending)
-            
-        Raises:
-            Exception: If unable to calculate centrality
+            List of dicts with node_id, score, rank, properties
         """
-        try:
-            # Get network graph from repository
-            network_graph = self.repository.get_graph()
-            
-            if not network_graph.nodes:
-                return []
-            
-            # Convert to NetworkX graph
-            G = self._build_networkx_graph(network_graph)
-            
-            # Calculate betweenness centrality
-            centrality_scores = nx.betweenness_centrality(G, normalized=normalized)
-            
-            # Create node_id to properties mapping
-            node_properties = {node.id: node.properties for node in network_graph.nodes}
-            
-            # Convert to CentralityResult objects
-            results = []
-            for node_id, score in centrality_scores.items():
-                result = CentralityResult(
-                    node_id=node_id,
-                    score=round(score, 6),
-                    rank=0,  # Will be set after sorting
-                    properties=node_properties.get(node_id, {})
-                )
-                results.append(result)
-            
-            # Sort by score (descending) and assign ranks
-            results.sort(key=lambda x: x.score, reverse=True)
-            for rank, result in enumerate(results, start=1):
-                result.rank = rank
-            
-            return results
-            
-        except Exception as e:
-            raise Exception(f"Failed to calculate betweenness centrality: {str(e)}")
-
-    def get_top_central_nodes(self, top_n: int = 10, normalized: bool = True) -> List[CentralityResult]:
+        if G.number_of_nodes() == 0:
+            return []
+        
+        # Calculate centrality
+        centrality_scores = nx.betweenness_centrality(G, normalized=normalized)
+        
+        # Convert to list of results
+        results = []
+        for node_id, score in centrality_scores.items():
+            node_data = G.nodes[node_id]
+            results.append({
+                'node_id': node_id,
+                'score': score,
+                'properties': {
+                    'name'  : node_data.get('name', node_id)
+                }
+            })
+        
+        # Sort by score descending
+        results.sort(key=lambda x: x['score'], reverse=True)
+        
+        # Add ranks
+        for rank, result in enumerate(results, start=1):
+            result['rank'] = rank
+        
+        return results
+    
+    @staticmethod
+    def get_top_central_nodes(G: nx.DiGraph, top_n: int = 10, normalized: bool = True) -> List[Dict[str, Any]]:
         """
         Get top N most central nodes
         
         Args:
-            top_n: Number of top nodes to return (default: 10)
-            normalized: Whether to normalize centrality scores (default: True)
+            G: NetworkX DiGraph
+            top_n: Number of top nodes to return
+            normalized: If True, normalize scores
             
         Returns:
-            List of top N CentralityResult objects
-            
-        Raises:
-            Exception: If unable to calculate centrality
+            List of top N central nodes
         """
-        try:
-            all_results = self.calculate_betweenness_centrality(normalized=normalized)
-            return all_results[:top_n]
-        except Exception as e:
-            raise Exception(f"Failed to get top central nodes: {str(e)}")
-
-    def get_node_centrality(self, node_id: str, normalized: bool = True) -> Dict[str, Any]:
+        all_results = CentralityService.calculate_betweenness_centrality(G, normalized)
+        return all_results[:top_n]
+    
+    @staticmethod
+    def get_node_centrality(G: nx.DiGraph, node_id: str, normalized: bool = True) -> Dict[str, Any]:
         """
-        Get centrality score for a specific node
+        Get centrality score for specific node
         
         Args:
-            node_id: Node ID
-            normalized: Whether to normalize centrality score (default: True)
+            G: NetworkX DiGraph
+            node_id: Node identifier
+            normalized: If True, normalize score
             
         Returns:
-            Dictionary with node centrality information
+            Dict with node centrality info
             
         Raises:
-            Exception: If node not found or unable to calculate
+            ValueError: If node not found
         """
-        try:
-            all_results = self.calculate_betweenness_centrality(normalized=normalized)
-            
-            # Find the specific node
-            for result in all_results:
-                if result.node_id == node_id:
-                    return result.to_dict()
-            
-            raise ValueError(f"Node with ID {node_id} not found in graph")
-            
-        except ValueError as e:
-            raise e
-        except Exception as e:
-            raise Exception(f"Failed to get node centrality: {str(e)}")
+        if node_id not in G.nodes:
+            raise ValueError(f"Node '{node_id}' not found in graph")
+        
+        all_results = CentralityService.calculate_betweenness_centrality(G, normalized)
+        
+        for result in all_results:
+            if result['node_id'] == node_id:
+                return result
+        
+        # Should not reach here
+        raise ValueError(f"Node '{node_id}' not found in centrality results")
 
 
-# Singleton instance
+# Create singleton instance
 centrality_service = CentralityService()

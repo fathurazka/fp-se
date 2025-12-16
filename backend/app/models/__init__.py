@@ -1,9 +1,7 @@
 """
-Models Package
-==============
-Domain models untuk aplikasi
+Models Module
+=============
+Data models
 """
 
-from app.models.graph import Node, Edge, NetworkGraph, CentralityResult
-
-__all__ = ['Node', 'Edge', 'NetworkGraph', 'CentralityResult']
+# Models removed - using simple dicts for responses

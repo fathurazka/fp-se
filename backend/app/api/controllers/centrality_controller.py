@@ -1,13 +1,13 @@
 """
 Centrality Controller
 =====================
-REST API endpoints untuk centrality calculations
+REST API endpoints for centrality calculations (using uploaded CSV)
 """
 
 from flask import request
 from app.api import api_bp
-from app.services.centrality_service import centrality_service
-from app.api.schemas.graph_schema import centrality_results_schema, centrality_result_schema
+from app.api.controllers.upload_controller import get_current_graph
+from app.services.centrality_service import CentralityService
 from app.utils.response import success_response, error_response
 
 
@@ -15,39 +15,41 @@ from app.utils.response import success_response, error_response
 def calculate_betweenness_centrality():
     """
     Calculate betweenness centrality for all nodes
-    ---
+    
     POST/GET /api/centrality/betweenness
     
     Query Parameters:
         normalized (bool): Whether to normalize scores (default: true)
         
     Returns:
-        JSON response with centrality scores for all nodes
+        200: Centrality scores for all nodes
+        404: No data uploaded
+        500: Calculation error
     """
     try:
+        G = get_current_graph()
+        
+        if G is None:
+            return error_response("No graph data uploaded. Please upload a CSV file first.", 404)
+        
         # Get normalization parameter
         normalized = request.args.get('normalized', 'true').lower() == 'true'
         
-        results = centrality_service.calculate_betweenness_centrality(normalized=normalized)
-        data = centrality_results_schema.dump(results)
+        results = CentralityService.calculate_betweenness_centrality(G, normalized=normalized)
         
         return success_response(
-            data=data,
+            data=results,
             message=f"Successfully calculated betweenness centrality for {len(results)} nodes"
         )
     except Exception as e:
-        return error_response(
-            message="Failed to calculate betweenness centrality",
-            errors=str(e),
-            status_code=500
-        )
+        return error_response(f"Failed to calculate centrality: {str(e)}", 500)
 
 
 @api_bp.route('/centrality/top', methods=['GET'])
 def get_top_central_nodes():
     """
     Get top N most central nodes
-    ---
+    
     GET /api/centrality/top
     
     Query Parameters:
@@ -55,39 +57,37 @@ def get_top_central_nodes():
         normalized (bool): Whether to normalize scores (default: true)
         
     Returns:
-        JSON response with top N central nodes
+        200: Top N central nodes
+        404: No data uploaded
+        500: Calculation error
     """
     try:
+        G = get_current_graph()
+        
+        if G is None:
+            return error_response("No graph data uploaded. Please upload a CSV file first.", 404)
+        
         # Get query parameters
         top_n = int(request.args.get('n', 10))
         normalized = request.args.get('normalized', 'true').lower() == 'true'
         
-        results = centrality_service.get_top_central_nodes(top_n=top_n, normalized=normalized)
-        data = centrality_results_schema.dump(results)
+        results = CentralityService.get_top_central_nodes(G, top_n=top_n, normalized=normalized)
         
         return success_response(
-            data=data,
+            data=results,
             message=f"Successfully retrieved top {len(results)} most central nodes"
         )
     except ValueError as e:
-        return error_response(
-            message="Invalid parameter value",
-            errors=str(e),
-            status_code=400
-        )
+        return error_response(f"Invalid parameter: {str(e)}", 400)
     except Exception as e:
-        return error_response(
-            message="Failed to get top central nodes",
-            errors=str(e),
-            status_code=500
-        )
+        return error_response(f"Failed to get top nodes: {str(e)}", 500)
 
 
 @api_bp.route('/centrality/node/<node_id>', methods=['GET'])
 def get_node_centrality(node_id):
     """
     Get centrality score for specific node
-    ---
+    
     GET /api/centrality/node/<node_id>
     
     Args:
@@ -97,26 +97,26 @@ def get_node_centrality(node_id):
         normalized (bool): Whether to normalize score (default: true)
         
     Returns:
-        JSON response with node centrality
+        200: Node centrality
+        404: Node or graph not found
+        500: Calculation error
     """
     try:
+        G = get_current_graph()
+        
+        if G is None:
+            return error_response("No graph data uploaded. Please upload a CSV file first.", 404)
+        
         # Get normalization parameter
         normalized = request.args.get('normalized', 'true').lower() == 'true'
         
-        result = centrality_service.get_node_centrality(node_id, normalized=normalized)
+        result = CentralityService.get_node_centrality(G, node_id, normalized=normalized)
         
         return success_response(
             data=result,
             message=f"Successfully retrieved centrality for node {node_id}"
         )
     except ValueError as e:
-        return error_response(
-            message=str(e),
-            status_code=404
-        )
+        return error_response(str(e), 404)
     except Exception as e:
-        return error_response(
-            message="Failed to get node centrality",
-            errors=str(e),
-            status_code=500
-        )
+        return error_response(f"Failed to get node centrality: {str(e)}", 500)

@@ -18,6 +18,7 @@ export const en = {
     reset: 'Reset',
   },
   nav: {
+    upload: 'Upload Data',
     dashboard: 'Dashboard',
     centrality: 'Centrality Analysis',
     settings: 'Settings',

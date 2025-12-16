@@ -1,9 +1,5 @@
 """
-Repositories Package
-====================
-Data access layer
+Repositories Module
+==================
+Empty module - Neo4j repository removed, using in-memory graph storage
 """
-
-from app.repositories.neo4j_repository import neo4j_repository
-
-__all__ = ['neo4j_repository']

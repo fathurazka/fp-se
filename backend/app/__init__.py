@@ -1,88 +1,56 @@
 """
 Application Factory
 ===================
-Factory pattern untuk membuat instance Flask application
+Flask application initialization
 """
 
 from flask import Flask
 from flask_cors import CORS
-from flask_jwt_extended import JWTManager
-from flask_marshmallow import Marshmallow
-
-from config import get_config
+from config import Config
 
 
-# Extensions
-jwt = JWTManager()
-ma = Marshmallow()
-
-
-def create_app(config_class=None):
-    """Create Flask application"""
+def create_app(config_class=Config):
+    """
+    Create and configure Flask application
+    
+    Args:
+        config_class: Configuration class
+        
+    Returns:
+        Configured Flask app
+    """
     app = Flask(__name__)
-
-    # Load configuration
-    if config_class is None:
-        config_class = get_config()
     app.config.from_object(config_class)
-
+    
     # Initialize extensions
-    jwt.init_app(app)
-    ma.init_app(app)
-    CORS(app, origins=app.config.get('CORS_ORIGINS', '*'))
-
-    # Initialize Neo4j connection
-    with app.app_context():
-        from app.repositories.neo4j_repository import neo4j_repository
-        print("\nInitializing Neo4j connection...")
-        if neo4j_repository.verify_connection():
-            print("✓ Neo4j connection verified successfully\n")
-        else:
-            print("✗ Warning: Neo4j connection could not be verified\n")
-
+    CORS(app, 
+         origins=app.config['CORS_ORIGINS'],
+         supports_credentials=True,  # Enable session cookies
+         allow_headers=['Content-Type', 'Authorization'],
+         expose_headers=['Content-Type'])
+    
     # Register blueprints
     from app.api import api_bp
     app.register_blueprint(api_bp, url_prefix='/api')
-
-    # Root & Health check
+    
+    # Root endpoint
     @app.route('/')
     def index():
         return {
-            'message': 'Social Network Mining API',
-            'description': 'Network analysis with Neo4j and betweenness centrality',
-            'version': '1.0.0',
-            'docs': '/api'
+            'success': True,
+            'message': 'Social Network Mining API - CSV Upload Edition',
+            'version': '2.0.0',
+            'description': 'Upload CSV files to analyze work handover networks',
+            'api_docs': '/api/'
         }
-
+    
+    # Health check endpoint
     @app.route('/health')
-    def health_check():
-        from app.repositories.neo4j_repository import neo4j_repository
-        neo4j_status = neo4j_repository.verify_connection()
-        
+    def health():
         return {
-            'status': 'healthy' if neo4j_status else 'degraded',
+            'status': 'healthy',
             'message': 'API is running',
-            'neo4j': 'connected' if neo4j_status else 'disconnected'
+            'version': '2.0.0'
         }
-
-    # Register error handlers
-    _register_error_handlers(app)
-
+    
     return app
-
-
-def _register_error_handlers(app):
-    """Register error handlers"""
-    from flask import jsonify
-
-    @app.errorhandler(400)
-    def bad_request(error):
-        return jsonify({'success': False, 'message': 'Bad request'}), 400
-
-    @app.errorhandler(404)
-    def not_found(error):
-        return jsonify({'success': False, 'message': 'Not found'}), 404
-
-    @app.errorhandler(500)
-    def internal_error(error):
-        return jsonify({'success': False, 'message': 'Internal server error'}), 500

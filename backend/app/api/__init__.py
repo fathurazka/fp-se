@@ -6,6 +6,7 @@ REST API Blueprint
 Social Network Mining: Betweenness Centrality Calculation
 
 Endpoints:
+- File Upload: /api/upload
 - Graph Data: /api/graph
 - Centrality: /api/centrality
 """
@@ -24,10 +25,14 @@ def api_info():
     """
     return jsonify({
         'success': True,
-        'version': '1.0.0',
-        'message': 'Social Network Mining API',
-        'description': 'Network analysis with Neo4j and betweenness centrality calculation',
+        'version': '2.0.0',
+        'message': 'Social Network Mining API - CSV Upload Edition',
+        'description': 'Upload CSV files to analyze work handover networks and calculate betweenness centrality',
         'endpoints': {
+            'upload': {
+                'POST /api/upload': 'Upload CSV file with Case_ID, Resource, Timestamp columns',
+                'GET /api/upload/status': 'Check if graph data is uploaded'
+            },
             'graph': {
                 'GET /api/graph': 'Get complete network graph (nodes + edges)',
                 'GET /api/graph/nodes': 'Get all nodes',
@@ -47,4 +52,4 @@ def api_info():
 
 
 # Import controllers (must be after blueprint definition)
-from app.api.controllers import graph_controller, centrality_controller
+from app.api.controllers import upload_controller, graph_controller, centrality_controller

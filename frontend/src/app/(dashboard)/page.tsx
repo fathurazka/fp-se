@@ -1,19 +1,62 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Button } from '@/shared/components/ui';
 import { useGraphStatistics, useTopCentralNodes } from '@/features/network';
-import { Activity, Network, TrendingUp, Users } from 'lucide-react';
+import { uploadApi } from '@/features/network/api/uploadApi';
+import { Activity, Network, TrendingUp, Users, Upload, AlertCircle } from 'lucide-react';
 
 export default function DashboardPage() {
-  const { data: stats, isLoading: statsLoading } = useGraphStatistics();
-  const { data: topNodes, isLoading: topLoading } = useTopCentralNodes(5);
+  const router = useRouter();
+  const [hasData, setHasData] = useState<boolean | null>(null);
+  const { data: stats, isLoading: statsLoading, error: statsError } = useGraphStatistics();
+  const { data: topNodes, isLoading: topLoading, error: topError } = useTopCentralNodes(5);
 
-  if (statsLoading || topLoading) {
+  useEffect(() => {
+    uploadApi.getStatus().then(status => {
+      setHasData(status.uploaded);
+    });
+  }, []);
+
+  // Show upload prompt if no data
+  if (hasData === false || (statsError && topError)) {
+    return (
+      <div className="flex h-full items-center justify-center p-8">
+        <Card className="max-w-2xl">
+          <CardHeader className="text-center">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+              <Upload className="h-8 w-8 text-primary" />
+            </div>
+            <CardTitle className="text-2xl">No Data Uploaded</CardTitle>
+            <CardDescription className="text-base">
+              Upload a CSV file to start analyzing your work handover network
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground text-center">
+              Your CSV should contain Case_ID, Resource, and Timestamp columns
+            </p>
+            <Button
+              onClick={() => router.push('/upload')}
+              className="w-full"
+              size="lg"
+            >
+              <Upload className="mr-2 h-4 w-4" />
+              Upload CSV File
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (statsLoading || topLoading || hasData === null) {
     return (
       <div className="flex h-full items-center justify-center">
         <div className="text-center">
           <div className="mb-4 inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent"></div>
-          <p className="text-muted-foreground">Loading network data...</p>
+          <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
     );

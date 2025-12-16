@@ -11,6 +11,7 @@ import {
   Settings,
   Table,
   Activity,
+  Upload,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -31,6 +32,7 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
+  { titleKey: 'nav.upload', href: '/upload', icon: Upload },
   { titleKey: 'nav.dashboard', href: '/', icon: LayoutDashboard },
   { titleKey: 'nav.centrality', href: '/centrality', icon: Activity },
 ];

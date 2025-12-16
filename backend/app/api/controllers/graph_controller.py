@@ -1,17 +1,13 @@
 """
 Graph Controller
 ================
-REST API endpoints untuk graph data
+REST API endpoints for graph data (using uploaded CSV)
 """
 
-from flask import jsonify, request
+from flask import jsonify
 from app.api import api_bp
-from app.services.graph_service import graph_service
-from app.api.schemas.graph_schema import (
-    network_graph_schema,
-    nodes_schema,
-    edges_schema
-)
+from app.api.controllers.upload_controller import get_current_graph
+from app.services.graph_builder import GraphBuilder
 from app.utils.response import success_response, error_response
 
 
@@ -24,15 +20,24 @@ def get_graph():
     
     Returns:
         200: Network graph with nodes and edges
+        404: No data uploaded
         500: Error retrieving graph
     """
     try:
-        graph = graph_service.get_network_graph()
-        serialized = network_graph_schema.dump(graph)
+        G = get_current_graph()
+        
+        if G is None:
+            return error_response("No graph data uploaded. Please upload a CSV file first.", 404)
+        
+        nodes = GraphBuilder.get_nodes_data(G)
+        edges = GraphBuilder.get_edges_data(G)
         
         return success_response(
-            data=serialized,
-            message=f"Successfully retrieved graph with {len(graph.nodes)} nodes and {len(graph.edges)} edges"
+            data={
+                'nodes': nodes,
+                'edges': edges
+            },
+            message=f"Successfully retrieved graph with {len(nodes)} nodes and {len(edges)} edges"
         )
     except Exception as e:
         return error_response(str(e), 500)
@@ -47,15 +52,20 @@ def get_nodes():
     
     Returns:
         200: List of all nodes
+        404: No data uploaded
         500: Error retrieving nodes
     """
     try:
-        graph = graph_service.get_network_graph()
-        serialized = nodes_schema.dump(graph.nodes, many=True)
+        G = get_current_graph()
+        
+        if G is None:
+            return error_response("No graph data uploaded. Please upload a CSV file first.", 404)
+        
+        nodes = GraphBuilder.get_nodes_data(G)
         
         return success_response(
-            data=serialized,
-            message=f"Successfully retrieved {len(graph.nodes)} nodes"
+            data=nodes,
+            message=f"Successfully retrieved {len(nodes)} nodes"
         )
     except Exception as e:
         return error_response(str(e), 500)
@@ -70,15 +80,20 @@ def get_edges():
     
     Returns:
         200: List of all edges
+        404: No data uploaded  
         500: Error retrieving edges
     """
     try:
-        graph = graph_service.get_network_graph()
-        serialized = edges_schema.dump(graph.edges, many=True)
+        G = get_current_graph()
+        
+        if G is None:
+            return error_response("No graph data uploaded. Please upload a CSV file first.", 404)
+        
+        edges = GraphBuilder.get_edges_data(G)
         
         return success_response(
-            data=serialized,
-            message=f"Successfully retrieved {len(graph.edges)} edges"
+            data=edges,
+            message=f"Successfully retrieved {len(edges)} edges"
         )
     except Exception as e:
         return error_response(str(e), 500)
@@ -93,43 +108,20 @@ def get_graph_statistics():
     
     Returns:
         200: Graph statistics
+        404: No data uploaded
         500: Error calculating statistics
     """
     try:
-        stats = graph_service.get_graph_statistics()
+        G = get_current_graph()
+        
+        if G is None:
+            return error_response("No graph data uploaded. Please upload a CSV file first.", 404)
+        
+        stats = GraphBuilder.get_graph_statistics(G)
         
         return success_response(
             data=stats,
             message="Successfully calculated graph statistics"
-        )
-    except Exception as e:
-        return error_response(str(e), 500)
-
-
-@api_bp.route('/graph/node/<string:node_id>', methods=['GET'])
-def get_node_details(node_id):
-    """
-    Get specific node details with neighbors
-    
-    GET /api/graph/node/<node_id>
-    
-    Args:
-        node_id: Node ID to retrieve
-    
-    Returns:
-        200: Node details with neighbors
-        404: Node not found
-        500: Error retrieving node
-    """
-    try:
-        node_details = graph_service.get_node_details(node_id)
-        
-        if not node_details:
-            return error_response(f"Node {node_id} not found", 404)
-        
-        return success_response(
-            data=node_details,
-            message=f"Successfully retrieved details for node {node_id}"
         )
     except Exception as e:
         return error_response(str(e), 500)
