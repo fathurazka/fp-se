@@ -24,7 +24,7 @@ def get_graph():
         500: Error retrieving graph
     """
     try:
-        G = get_current_graph()
+        G = upload_controller.get_current_graph()
         
         if G is None:
             return error_response("No graph data uploaded. Please upload a CSV file first.", 404)
@@ -56,7 +56,7 @@ def get_nodes():
         500: Error retrieving nodes
     """
     try:
-        G = get_current_graph()
+        G = upload_controller.get_current_graph()
         
         if G is None:
             return error_response("No graph data uploaded. Please upload a CSV file first.", 404)
@@ -84,7 +84,7 @@ def get_edges():
         500: Error retrieving edges
     """
     try:
-        G = get_current_graph()
+        G = upload_controller.get_current_graph()
         
         if G is None:
             return error_response("No graph data uploaded. Please upload a CSV file first.", 404)
@@ -112,7 +112,7 @@ def get_graph_statistics():
         500: Error calculating statistics
     """
     try:
-        G = get_current_graph()
+        G = upload_controller.get_current_graph()
         
         if G is None:
             return error_response("No graph data uploaded. Please upload a CSV file first.", 404)

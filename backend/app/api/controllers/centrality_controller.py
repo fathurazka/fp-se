@@ -6,7 +6,7 @@ REST API endpoints for centrality calculations (using uploaded CSV)
 
 from flask import request
 from app.api import api_bp
-from app.api.controllers.upload_controller import get_current_graph
+from app.api.controllers import upload_controller
 from app.services.centrality_service import CentralityService
 from app.utils.response import success_response, error_response
 
@@ -27,7 +27,7 @@ def calculate_betweenness_centrality():
         500: Calculation error
     """
     try:
-        G = get_current_graph()
+        G = upload_controller.get_current_graph()
         
         if G is None:
             return error_response("No graph data uploaded. Please upload a CSV file first.", 404)
@@ -62,7 +62,7 @@ def get_top_central_nodes():
         500: Calculation error
     """
     try:
-        G = get_current_graph()
+        G = upload_controller.get_current_graph()
         
         if G is None:
             return error_response("No graph data uploaded. Please upload a CSV file first.", 404)
@@ -102,7 +102,7 @@ def get_node_centrality(node_id):
         500: Calculation error
     """
     try:
-        G = get_current_graph()
+        G = upload_controller.get_current_graph()
         
         if G is None:
             return error_response("No graph data uploaded. Please upload a CSV file first.", 404)
